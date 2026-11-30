@@ -117,7 +117,7 @@ if git diff --cached --quiet --exit-code 2>/dev/null && [ -n "$(git rev-parse HE
   ok "لا تغييرات جديدة — كل شيء مرفوع مسبقاً"
 else
   FILES=$(git diff --cached --name-only | wc -l | tr -d ' ')
-  git commit -m "MiniMooch v2.2 — site + PHP backend + guides (${FILES} files)"
+  git commit -m "MiniMooch v2.3 — site + PHP backend + guides (${FILES} files)"
   ok "تم الحفظ: ${FILES} ملفاً في الرفعة $(git rev-parse --short HEAD)"
 fi
 
