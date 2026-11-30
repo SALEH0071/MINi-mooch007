@@ -42,7 +42,9 @@ export async function GET(req: Request) {
       where: { id: { in: Array.from(byPartner.keys()) } },
       select: { id: true, name: true, city: true },
     });
-    const partnerMap = new Map(partners.map((p) => [p.id, p]));
+    const partnerMap = new Map<string, { id: string; name: string; city: string }>(
+      partners.map((p) => [p.id, p]),
+    );
     const threads = Array.from(byPartner.entries()).map(([id, v]) => ({
       userId: id,
       name: partnerMap.get(id)?.name ?? "Parent",

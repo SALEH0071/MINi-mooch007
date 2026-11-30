@@ -36,6 +36,7 @@ type Thread = {
 type Msg = {
   id: string;
   fromId: string;
+  toId?: string;
   kind: string;
   text: string;
   media: string | null;

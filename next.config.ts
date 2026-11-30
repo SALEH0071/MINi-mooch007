@@ -37,6 +37,16 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  /* Prisma 8 / Composer packages stay outside the bundle: the service
+   * declaration and its runtime are loaded from node_modules as installed. */
+  serverExternalPackages: [
+    "@prisma/composer",
+    "@prisma/composer-prisma-cloud",
+    "@prisma/orm-postgres",
+    "@prisma/orm-family-sql",
+    "@prisma/orm-framework",
+    "pg",
+  ],
   /* config options here */
   typescript: {
     ignoreBuildErrors: true,
