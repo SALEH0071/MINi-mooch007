@@ -17,7 +17,15 @@
      verify-code/google) تطبع الخطأ الحقيقي في الطرفية (dev.log)
      وتُظهر رسالة إرشادية واضحة مكان "Something went wrong".
 
-3) أداة تشخيص جديدة:
+3) حماية من مشكل Prisma 8 (سبب انهيار npm run setup عند بعض المستخدمين):
+   • إذا لم تكن node_modules مثبّتة، npx prisma كان يسحب النسخة 8 من
+     الإنترنت وقد حذفت النسخة 8 أوامر generate و db push — فينهار
+     الإعداد برسالة [CLI.V7_COMMAND].
+   • الآن: السكربتات تستعمل نسخة prisma 6.19.2 المحلية حصراً،
+     وتشغّل npm install تلقائياً عند الحاجة قبل أي شيء آخر.
+   • npm run doctor يفحص أيضاً نسخة prisma المحلية ويحذرك.
+
+4) أداة تشخيص جديدة:
      npm run doctor
    تفحص Node وnode_modules و.env وDATABASE_URL وعميل Prisma
    وملف dev.db والمنفذ 3000، وتطبع بالعربية ما يعمل وما معطّل

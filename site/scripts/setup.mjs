@@ -1,30 +1,25 @@
 #!/usr/bin/env node
 /**
- * MiniMooch one-shot setup:
- *   1. creates .env from .env.example when missing (never overwrites)
- *   2. generates the Prisma client
- *   3. creates/updates the SQLite database (prisma db push)
+ * MiniMooch one-shot setup — thin wrapper around scripts/ensure-ready.mjs
+ * so everything (npm install if needed, .env, prisma client, SQLite DB)
+ * lives in ONE place used by both `npm run setup` and `npm run dev`.
  * Run:  npm run setup
  */
-import { execSync } from "node:child_process";
-import { copyFileSync, existsSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const site = path.resolve(here, "..");
 
-if (!existsSync(path.join(site, ".env"))) {
-  copyFileSync(path.join(site, ".env.example"), path.join(site, ".env"));
-  console.log("✅ .env created from .env.example");
-} else {
-  console.log("ℹ️  .env already exists — keeping your settings");
+const res = spawnSync(process.execPath, [path.join(here, "ensure-ready.mjs")], {
+  cwd: site,
+  stdio: "inherit",
+});
+
+if (res.status !== 0) {
+  console.error("\n❌ Setup failed — read the error above and fix it, then run  npm run setup  again.");
+  process.exit(res.status ?? 1);
 }
 
-console.log("→ Generating the Prisma client…");
-execSync("npx prisma generate", { cwd: site, stdio: "inherit" });
-
-console.log("→ Creating the SQLite database (prisma db push)…");
-execSync("npx prisma db push", { cwd: site, stdio: "inherit" });
-
-console.log("\n🎉 Setup done — run  npm run dev  then open http://localhost:3000");
+console.log("🎉 Setup done — run  npm run dev  then open http://localhost:3000");

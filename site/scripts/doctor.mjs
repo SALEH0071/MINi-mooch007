@@ -46,7 +46,20 @@ else { bad("DATABASE_URL غير موجود في .env"); hint("أضف سطر: DAT
 // 5) Prisma client
 if (existsSync(path.join(site, "node_modules", ".prisma", "client", "index.js")))
   ok("عميل Prisma مولّد");
-else { bad("عميل Prisma غير مولّد — هذا يُسقط التسجيل والدخول فوراً!"); hint("شغّل: npx prisma generate"); problems++; }
+else { bad("عميل Prisma غير مولّد — هذا يُسقط التسجيل والدخول فوراً!"); hint("شغّل: npm run setup"); problems++; }
+
+// 5b) نسخة CLI المحلية (يجب أن تكون 6 — النسخة 8 حذف generate و db push)
+const prismaPkg = path.join(site, "node_modules", "prisma", "package.json");
+if (!existsSync(prismaPkg)) {
+  bad("الـ CLI المحلي prisma غير مثبّت — npx سيسحب نسخة 8 من النت وكل الأوامر ستنهار");
+  hint("شغّل داخل مجلد site:  npm install -D prisma@6.19.2");
+  problems++;
+} else {
+  const v = JSON.parse(readFileSync(prismaPkg, "utf8")).version || "";
+  const major = Number(v.split(".")[0]);
+  if (major === 6) ok(`prisma CLI محلي ${v} — متوافق تماماً`);
+  else { bad(`prisma CLI محلي ${v} غير متوافق (المشروع يحتاج 6.x)`); hint("شغّل: npm install -D prisma@6.19.2"); problems++; }
+}
 
 // 6) ملف قاعدة البيانات
 if (dbUrl?.startsWith("file:")) {
