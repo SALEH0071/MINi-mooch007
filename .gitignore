@@ -1,0 +1,31 @@
+# ═══ أسرار — لا تُرفع إلى GitHub أبداً ═══
+.env
+.env.*
+*.pem
+!.env.example
+
+# ═══ الاعتماديات وملفات البناء ═══
+node_modules/
+.next/
+out/
+build/
+dist/
+vendor/
+*.tsbuildinfo
+next-env.d.ts
+
+# ═══ قواعد البيانات المحلية (تحوي بيانات وصور المستخدمين) ═══
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# ═══ السجلات وملفات النظام ═══
+*.log
+dev.log
+.DS_Store
+Thumbs.db
+desktop.ini
+.claude
+test
+prompt

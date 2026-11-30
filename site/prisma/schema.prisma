@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String         @id @default(cuid())
+  email        String         @unique
+  name         String
+  password     String
+  provider     String         @default("email") // email | google
+  city         String         @default("")
+  bio          String         @default("") // short tagline shown on the profile banner
+  avatar       String? // profile photo as down-scaled JPEG data URL (client-cropped)
+  cover        String? // profile cover photo as down-scaled JPEG data URL
+  balance      Int            @default(0)
+  emailVerified Boolean       @default(false) // true after the user opens the emailed confirmation link
+  verifyToken  String?        @unique // one-time email-verification token
+  welcomeSeen  Boolean        @default(false) // "You won 20 Moochies" celebration already shown?
+  lastLoginAt  DateTime?      // last successful sign-in (password or one-time code)
+  createdAt    DateTime       @default(now())
+  transactions Transaction[]
+  notifications Notification[]
+  listings     Listing[]
+  payments     Payment[]
+  loginCodes   LoginCode[]
+  badgeAwards  BadgeAward[]
+  sentMessages    Message[] @relation("sentMessages")
+  receivedMessages Message[] @relation("receivedMessages")
+}
+
+model Transaction {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id])
+  amount       Int // positive = received, negative = spent
+  type         String // welcome | purchase | transfer_in | transfer_out | listing_bonus | claim
+  note         String?
+  counterparty String? // other side name or pack label
+  createdAt    DateTime  @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  title     String
+  body      String
+  kind      String // welcome | purchase | transfer | listing | claim | badge | system
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model Listing {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  title     String
+  category  String
+  condition String
+  location  String
+  price     Int
+  photo     String? // URL (/items/...) or data URL for user uploads
+  status    String   @default("available") // available | reserved | claimed
+  views     Int      @default(0) // live view counter — fuels the Trending algorithm
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  fromId    String
+  from      User     @relation("sentMessages", fields: [fromId], references: [id])
+  toId      String
+  to        User     @relation("receivedMessages", fields: [toId], references: [id])
+  kind      String   @default("text") // text | voice | image
+  text      String   @default("")
+  media     String? // data URL (audio/webm or jpeg) for voice & image messages
+  duration  Int      @default(0) // voice length in seconds
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([fromId, toId, createdAt])
+}
+
+model SupportMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  topic     String
+  message   String
+  createdAt DateTime @default(now())
+}
+
+model Payment {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  packId      String // pack20 | pack50 | pack120
+  coins       Int
+  amount      Int // USD cents
+  method      String // stripe | paypal
+  status      String   @default("pending") // pending | paid | cancelled
+  providerRef String? // Stripe session id or PayPal order id
+  credited    Boolean  @default(false) // Moochies credited exactly once
+  createdAt   DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+/** One-time 6-digit sign-in code emailed to the user (passwordless login).
+ *  Only a SHA-256 hash of the code is stored — never the code itself. */
+model LoginCode {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  codeHash  String    // sha256(userId:code:serverSecret)
+  attempts  Int       @default(0) // wrong tries against this code (max 5)
+  expiresAt DateTime  // codes live for 10 minutes
+  usedAt    DateTime? // set the moment the code is consumed (single use)
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
+}
+
+/** A badge the user unlocked. Rows are created by the badge engine and each
+ *  one also generates a bell notification the first time it appears. */
+model BadgeAward {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  badgeKey  String   // machine name, e.g. "super-swapper" — see BADGE_DEFS
+  seen      Boolean  @default(false) // unlock celebration already shown?
+  createdAt DateTime @default(now())
+
+  @@unique([userId, badgeKey])
+}
