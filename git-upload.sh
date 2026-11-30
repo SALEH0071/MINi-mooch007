@@ -38,13 +38,34 @@ fi
 ok "git $(git --version | awk '{print $3}') جاهز"
 
 # ── 2) هوية git (مرة واحدة على الجهاز) ──────────────────────────────
-if [ -z "$(git config --global user.name 2>/dev/null)" ] || \
-   [ -z "$(git config --global user.email 2>/dev/null)" ]; then
+CURRENT_NAME="$(git config --global user.name 2>/dev/null || true)"
+CURRENT_EMAIL="$(git config --global user.email 2>/dev/null || true)"
+EMAIL_BAD=0
+case "$CURRENT_EMAIL" in
+  ""|ghp_*|gho_*|ghu_*|ghs_*|ghr_*|github_pat_*) EMAIL_BAD=1 ;;  # خاوي أو رمز PAT بالغلط
+  *@*.**) ;;                                                     # بريد سليم
+  *) EMAIL_BAD=1 ;;                                              # ليس بريداً
+esac
+if [ -z "$CURRENT_NAME" ] || [ "$EMAIL_BAD" = "1" ]; then
+  if [ "$EMAIL_BAD" = "1" ] && [ -n "$CURRENT_EMAIL" ]; then
+    warn "البريد المحفوظ حالياً غير صحيح (يبدو أنه رمز PAT سري وليس بريداً!) — سأستبدله الآن"
+  fi
   warn "أحتاج اسمك وبريدك (سيظهران على GitHub بجانب كل تعديل)"
-  read -rp "    اسمك على GitHub: " GIT_NAME
-  read -rp "    بريد حساب GitHub: " GIT_EMAIL
+  [ -z "$CURRENT_NAME" ] && read -rp "    اسمك على GitHub: " GIT_NAME
+  while :; do
+    read -rp "    بريد حساب GitHub (بحال you@example.com): " GIT_EMAIL
+    case "$GIT_EMAIL" in
+      ghp_*|gho_*|ghu_*|ghs_*|ghr_*|github_pat_*)
+        echo "    ✘ هادا رمز PAT (سر!) ماشي بريد — الرمز ما يُكتبش هنا أبداً."
+        echo "      دخل بريد حسابك في GitHub، بحال: you@example.com" ;;
+      *@*.*)
+        break ;;
+      *)
+        echo "    ✘ البريد غير صحيح — خاصو يحتوي @ ، بحال: you@example.com" ;;
+    esac
+  done
   [ -n "$GIT_NAME" ]  && git config --global user.name  "$GIT_NAME"
-  [ -n "$GIT_EMAIL" ] && git config --global user.email "$GIT_EMAIL"
+  git config --global user.email "$GIT_EMAIL"
 fi
 ok "الهوية: $(git config --global user.name) <$(git config --global user.email)>"
 
