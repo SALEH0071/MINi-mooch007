@@ -329,7 +329,7 @@ export function NavBar() {
             key={link.id}
             href={link.anchor ?? `#${link.view === "home" ? "/" : `/${link.view}`}`}
             onClick={(e) => {
-              if ("view" in link) {
+              if ("view" in link && typeof link.view === "string") {
                 e.preventDefault();
                 go(link.view);
               }
