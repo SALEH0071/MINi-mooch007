@@ -29,7 +29,11 @@ export async function POST(req: Request) {
       // Demo mode (no SMTP configured): let the UI offer the code directly
       ...(result.devCode ? { devCode: result.devCode } : {}),
     });
-  } catch {
-    return bad("Something went wrong. Please try again.", 500);
+  } catch (e) {
+    console.error("[auth/send-code] real error:", e);
+    return bad(
+      "Server error — the database is likely not ready. Run npm run setup once, then npm run dev again. Details are printed in the terminal (dev.log).",
+      500,
+    );
   }
 }

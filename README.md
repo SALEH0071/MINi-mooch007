@@ -27,15 +27,15 @@
 # 1) enter the site folder
 cd site
 
-# 2) one-shot setup: creates .env, generates Prisma client, creates the SQLite DB
-npm run setup
-
-# 3) install & run
+# 2) install & run — setup is automatic now:
+#    npm run dev creates .env, the Prisma client and the SQLite DB by itself
 npm install
 npm run dev
 ```
 
 Open **http://localhost:3000** — that's it. No external database, no keys required.
+
+> One-shot manual setup still exists if you prefer it: `npm run setup`. Diagnostics: `npm run doctor` prints a health check in Arabic. Even if the database is missing, the sign-up/sign-in error message now tells you exactly what to run.
 
 > Email sending (SMTP) and payments (Stripe/PayPal) are optional. Without them the site works perfectly: accounts activate instantly and the one-time sign-in code is shown on screen instead of being emailed. Add your keys later in `site/.env` (see `site/.env.example`).
 

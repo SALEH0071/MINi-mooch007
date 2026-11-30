@@ -55,7 +55,11 @@ export async function POST(req: Request) {
       200,
       { "Set-Cookie": sessionCookie(token) },
     );
-  } catch {
-    return bad("Something went wrong. Please try again.", 500);
+  } catch (e) {
+    console.error("[auth/google] real error:", e);
+    return bad(
+      "Server error — the database is likely not ready. Run npm run setup once, then npm run dev again. Details are printed in the terminal (dev.log).",
+      500,
+    );
   }
 }
