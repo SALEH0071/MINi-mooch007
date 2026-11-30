@@ -50,8 +50,14 @@ if [ -z "$CURRENT_NAME" ] || [ "$EMAIL_BAD" = "1" ]; then
   if [ "$EMAIL_BAD" = "1" ] && [ -n "$CURRENT_EMAIL" ]; then
     warn "البريد المحفوظ حالياً غير صحيح (يبدو أنه رمز PAT سري وليس بريداً!) — سأستبدله الآن"
   fi
-  warn "أحتاج اسمك وبريدك (سيظهران على GitHub بجانب كل تعديل)"
-  [ -z "$CURRENT_NAME" ] && read -rp "    اسمك على GitHub: " GIT_NAME
+  GIT_NAME="$CURRENT_NAME"   # موجود مسبقاً أو خاوي — دائماً معرّف (مع set -u)
+  GIT_EMAIL=""
+  if [ -z "$GIT_NAME" ]; then
+    warn "أحتاج اسمك وبريدك (سيظهران على GitHub بجانب كل تعديل)"
+    read -rp "    اسمك على GitHub: " GIT_NAME
+  else
+    warn "الاسم محفوظ من قبل (${GIT_NAME}) — باقي فقط البريد الصحيح"
+  fi
   while :; do
     read -rp "    بريد حساب GitHub (بحال you@example.com): " GIT_EMAIL
     case "$GIT_EMAIL" in
